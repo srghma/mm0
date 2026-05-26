@@ -397,7 +397,7 @@ fn write_cache(src: &FileRef, source: Option<&LinedString>, env: &FrozenEnv, dep
 /// (**Note**: This can result in deadlock if the import graph has a cycle.)
 ///
 /// [`Ast`]: mm1_parser::Ast
-async fn elaborate(path: FileRef, rd: ArcList<FileRef>, cache: bool)
+pub(crate) async fn elaborate(path: FileRef, rd: ArcList<FileRef>, cache: bool)
   -> io::Result<ElabResult<()>>
 {
   // An imported `.mm1` (not the top-level file, which has an empty reader stack) with a
@@ -405,6 +405,7 @@ async fn elaborate(path: FileRef, rd: ArcList<FileRef>, cache: bool)
   let path = if cache && !rd.is_empty() {
     fresh_cache(&path).map_or(path, FileRef::from)
   } else { path };
+
   let (path, file) = VFS.get_or_insert(path)?;
   {
     let mut g = file.parsed.lock().await;
